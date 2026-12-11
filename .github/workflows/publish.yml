@@ -1,7 +1,8 @@
 # Publishes n8n-nodes-postwharf to npm with a provenance statement, which n8n
 # requires of every community node since 1 May 2026. Provenance only works from
 # a PUBLIC repository, so this file does nothing inside the private monorepo:
-# it runs once this folder is the root of its own public repository.
+# it runs in the public mirror, rarora2026-gif/n8n-nodes-postwharf, where this
+# folder is the root (docs/n8n-node-release.md in the monorepo).
 #
 # First release: npm only lets a Trusted Publisher be set on a package that
 # already exists, so 0.1.0 goes out with a granular npm token saved in this
