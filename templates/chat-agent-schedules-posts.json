@@ -1,0 +1,229 @@
+{
+  "name": "Schedule social posts by chatting with an AI agent that uses PostWharf",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "1a3b615d-876b-4eda-a21a-6953895083ed",
+      "name": "Chat message",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "f6f54c18-e66c-4258-aefd-3da6c97902e4"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=You run this brand's social media through PostWharf. Today is {{ $now.toFormat('cccc d MMMM yyyy') }}.\n\nBefore any post, list the channels to learn their IDs. Show the person the text, the channels and the time, and only schedule or save once they agree. When they have not said when, save a draft. A time with no zone, such as 2026-12-14T09:00, is read in the workspace's own time zone."
+        }
+      },
+      "id": "84eca1da-2b15-4f85-a2d8-50e52fc9f155",
+      "name": "Social media agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        280,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-sonnet-5-5"
+        },
+        "options": {}
+      },
+      "id": "1f73ca10-296c-4712-a912-ad92fbe2dd95",
+      "name": "Claude",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        120,
+        240
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "29e7c5ea-8065-49e0-af27-b908ba0047e0",
+      "name": "Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        260,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "channel",
+        "operation": "getAll"
+      },
+      "id": "9502fb61-acfd-4393-a0d8-9c0d3878a3e4",
+      "name": "List channels",
+      "type": "n8n-nodes-postwharf.postWharfTool",
+      "typeVersion": 1,
+      "position": [
+        400,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "channels": "={{ $fromAI('channels', 'Comma-separated channel IDs, from List channels', 'string') }}",
+        "text": "={{ $fromAI('text', 'The caption exactly as the person approved it', 'string') }}",
+        "when": "schedule",
+        "publishAt": "={{ $fromAI('publish_at', 'When it goes out, as 2026-12-14T09:00', 'string') }}",
+        "additionalFields": {}
+      },
+      "id": "13266a58-7ce3-4f96-a3f0-02ab9f8c0103",
+      "name": "Schedule a post",
+      "type": "n8n-nodes-postwharf.postWharfTool",
+      "typeVersion": 1,
+      "position": [
+        540,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "channels": "={{ $fromAI('channels', 'Comma-separated channel IDs, from List channels. May be empty.', 'string') }}",
+        "text": "={{ $fromAI('text', 'The caption', 'string') }}",
+        "when": "draft",
+        "additionalFields": {}
+      },
+      "id": "6733d15a-079d-417f-aefb-9b1aefde155c",
+      "name": "Save a draft",
+      "type": "n8n-nodes-postwharf.postWharfTool",
+      "typeVersion": 1,
+      "position": [
+        680,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 20,
+        "filters": {
+          "status": "scheduled"
+        }
+      },
+      "id": "a86f09b0-7deb-42f9-a5a7-f30885ba0d58",
+      "name": "Upcoming posts",
+      "type": "n8n-nodes-postwharf.postWharfTool",
+      "typeVersion": 1,
+      "position": [
+        820,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Chat to schedule posts\n\nTell the agent what to post and when, in plain words: \"post the launch announcement to LinkedIn and X on Monday at 9\". It finds your channels, shows you the post, and schedules it once you agree, or saves a draft.\n\nAdd a PostWharf credential to the four PostWharf tools and an Anthropic credential to **Claude**. The agent can schedule and draft, and has no tool that publishes at once.",
+        "height": 300,
+        "width": 520,
+        "color": 7
+      },
+      "id": "72507ed4-7515-40de-a355-e3607b052369",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -340
+      ]
+    }
+  ],
+  "connections": {
+    "Chat message": {
+      "main": [
+        [
+          {
+            "node": "Social media agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Social media agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Social media agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List channels": {
+      "ai_tool": [
+        [
+          {
+            "node": "Social media agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule a post": {
+      "ai_tool": [
+        [
+          {
+            "node": "Social media agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save a draft": {
+      "ai_tool": [
+        [
+          {
+            "node": "Social media agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upcoming posts": {
+      "ai_tool": [
+        [
+          {
+            "node": "Social media agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

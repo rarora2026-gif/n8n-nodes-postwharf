@@ -1,0 +1,203 @@
+{
+  "name": "Schedule a Google Sheets content calendar with PostWharf",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "be613df2-607a-4495-a3ce-5b99943bf2b4",
+      "name": "Every hour",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Calendar"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Status",
+              "lookupValue": "Ready"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0f613621-528f-4b05-a950-5c0819a98244",
+      "name": "Rows marked Ready",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "channels": [],
+        "text": "={{ $json.Text }}",
+        "when": "schedule",
+        "publishAt": "={{ $json['Publish At'] }}",
+        "additionalFields": {
+          "media": "={{ $json['Media IDs'] || '' }}",
+          "idempotencyKey": "=sheet-row-{{ $json.row_number }}-{{ $json['Publish At'] }}"
+        }
+      },
+      "id": "1c9c77c1-df5d-45a1-a056-3889138c7928",
+      "name": "Schedule the post",
+      "type": "n8n-nodes-postwharf.postWharf",
+      "typeVersion": 1,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Calendar"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": "={{ $('Rows marked Ready').item.json.row_number }}",
+            "Status": "Scheduled",
+            "Post ID": "={{ $json.id }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Post ID",
+              "displayName": "Post ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "6949dca1-d744-44ff-aded-3551d1d97c9f",
+      "name": "Mark the row Scheduled",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## A content calendar in Google Sheets\n\nMake a sheet named **Calendar** with the columns **Text**, **Publish At**, **Status**, **Post ID** and, if you like, **Media IDs**.\n\nWrite a post per row, give it a time such as 2026-12-14 09:00 (read in your PostWharf workspace's time zone) and set Status to **Ready**. Every hour, ready rows are scheduled and marked **Scheduled**, with the post's ID beside them.\n\nPaste the sheet's address into both Google Sheets nodes, then open the postwharf node and choose the channels to post to.",
+        "height": 300,
+        "width": 520,
+        "color": 7
+      },
+      "id": "4289ccef-b0b0-42a1-a068-b509226074b9",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -340
+      ]
+    }
+  ],
+  "connections": {
+    "Every hour": {
+      "main": [
+        [
+          {
+            "node": "Rows marked Ready",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rows marked Ready": {
+      "main": [
+        [
+          {
+            "node": "Schedule the post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule the post": {
+      "main": [
+        [
+          {
+            "node": "Mark the row Scheduled",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "name": "Turn each new image in a Google Drive folder into a PostWharf draft",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "mode": "url",
+          "value": ""
+        },
+        "event": "fileCreated",
+        "options": {
+          "fileType": "image"
+        }
+      },
+      "id": "afb43f6c-6297-443d-a601-f17fe95c732b",
+      "name": "New image in the folder",
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.id }}"
+        },
+        "options": {}
+      },
+      "id": "67a0f6a6-4fdd-4645-ad85-d2a16769fad8",
+      "name": "Download it",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "media",
+        "operation": "upload",
+        "binaryPropertyName": "data"
+      },
+      "id": "e721de74-a831-45ff-aa53-ef34c571d6da",
+      "name": "Upload to PostWharf",
+      "type": "n8n-nodes-postwharf.postWharf",
+      "typeVersion": 1,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "channels": [],
+        "when": "draft",
+        "text": "={{ $('New image in the folder').item.json.description || '' }}",
+        "additionalFields": {
+          "media": "={{ $json.id }}",
+          "idempotencyKey": "=drive-{{ $('New image in the folder').item.json.id }}"
+        }
+      },
+      "id": "7384cb14-047b-4fac-ad2f-f24b9515af06",
+      "name": "Save a draft",
+      "type": "n8n-nodes-postwharf.postWharf",
+      "typeVersion": 1,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Drive folder to drafts\n\nDrop an image into a Google Drive folder and it waits in PostWharf as a draft, with the file's Drive description as its caption. Write the caption, pick the channels and send it from the dashboard.\n\nPaste the folder's address into **New image in the folder**. To post straight away instead, set **When** to Now in **Save a draft** and choose channels.",
+        "height": 260,
+        "width": 480,
+        "color": 7
+      },
+      "id": "f08d7037-3259-4de3-acbd-4c6c157b1213",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -320
+      ]
+    }
+  ],
+  "connections": {
+    "New image in the folder": {
+      "main": [
+        [
+          {
+            "node": "Download it",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download it": {
+      "main": [
+        [
+          {
+            "node": "Upload to PostWharf",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload to PostWharf": {
+      "main": [
+        [
+          {
+            "node": "Save a draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

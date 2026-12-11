@@ -1,0 +1,78 @@
+{
+  "name": "Announce each new YouTube upload on every network with PostWharf",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "feedUrl": "https://www.youtube.com/feeds/videos.xml?channel_id=YOUR_CHANNEL_ID"
+      },
+      "id": "bb492164-2577-4d8d-ad28-b6a37a17782a",
+      "name": "New upload on the channel",
+      "type": "n8n-nodes-base.rssFeedReadTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "channels": [],
+        "text": "=New video: {{ $json.title }}\n\n{{ $json.link }}",
+        "additionalFields": {
+          "idempotencyKey": "={{ $json.link }}"
+        }
+      },
+      "id": "9fc5cf0d-269d-425d-a1c8-fdce3e19225c",
+      "name": "Announce it",
+      "type": "n8n-nodes-postwharf.postWharf",
+      "typeVersion": 1,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Announce new YouTube uploads\n\nYouTube publishes a feed for every channel. Replace YOUR_CHANNEL_ID in **New upload on the channel** with yours (it starts with UC, and is in the address of your channel page).\n\nOpen the PostWharf node and choose the channels to post to. Leave YouTube out, since the video is already there.",
+        "height": 260,
+        "width": 420,
+        "color": 7
+      },
+      "id": "628238fe-9e80-4a23-a9bd-58c10fab06ce",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -300
+      ]
+    }
+  ],
+  "connections": {
+    "New upload on the channel": {
+      "main": [
+        [
+          {
+            "node": "Announce it",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

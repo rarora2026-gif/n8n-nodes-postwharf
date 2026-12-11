@@ -1,0 +1,78 @@
+{
+  "name": "Post every new RSS item to every network with PostWharf",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "feedUrl": "https://example.com/feed.xml"
+      },
+      "id": "4bd493e1-5d63-4218-a427-2f5bde3de7db",
+      "name": "New item in the feed",
+      "type": "n8n-nodes-base.rssFeedReadTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "channels": [],
+        "text": "={{ $json.title }}\n\n{{ $json.link }}",
+        "additionalFields": {
+          "idempotencyKey": "={{ $json.link }}"
+        }
+      },
+      "id": "93d19603-16ad-4fd7-aa09-e465ef00ede1",
+      "name": "Post it",
+      "type": "n8n-nodes-postwharf.postWharf",
+      "typeVersion": 1,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## RSS to every network\n\nEach new item in the feed goes out as one post to every channel you choose.\n\n1. Put your feed's address in **New item in the feed**.\n2. Open the PostWharf node and choose the channels to post to.\n\nThe item's link is the idempotency key, so an item is never posted twice, even if the feed changes order or the workflow runs again.",
+        "height": 260,
+        "width": 420,
+        "color": 7
+      },
+      "id": "2221fa8f-801f-4908-a705-f2f5ce2ad1b4",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -300
+      ]
+    }
+  ],
+  "connections": {
+    "New item in the feed": {
+      "main": [
+        [
+          {
+            "node": "Post it",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

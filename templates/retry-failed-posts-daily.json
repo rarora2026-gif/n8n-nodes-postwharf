@@ -1,0 +1,181 @@
+{
+  "name": "Retry yesterday’s failed posts every morning with PostWharf",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "f124c462-2915-44b1-ab7d-264105bf2559",
+      "name": "Every morning",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 50,
+        "filters": {
+          "status": "failed"
+        }
+      },
+      "id": "bbf1d635-3124-4494-a8ff-030942c140dd",
+      "name": "Failed posts",
+      "type": "n8n-nodes-postwharf.postWharf",
+      "typeVersion": 1,
+      "position": [
+        240,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 50,
+        "filters": {
+          "status": "partial"
+        }
+      },
+      "id": "f891e045-1a6f-41ce-ac04-0335631417df",
+      "name": "Partly published posts",
+      "type": "n8n-nodes-postwharf.postWharf",
+      "typeVersion": 1,
+      "position": [
+        240,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "fd50a864-9a08-4994-af4c-d2f2589e40f8",
+              "leftValue": "={{ $json.publish_at || $json.created_at }}",
+              "rightValue": "={{ $now.minus({ days: 1 }).toISO() }}",
+              "operator": {
+                "type": "dateTime",
+                "operation": "after"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "803728c6-1578-47d4-a9bf-ea596ff94f8a",
+      "name": "Due in the last day",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "retry",
+        "postId": "={{ $json.id }}"
+      },
+      "id": "67fd6154-51e2-4e4c-a3ff-84a36e030ca5",
+      "name": "Retry where it failed",
+      "type": "n8n-nodes-postwharf.postWharf",
+      "typeVersion": 1,
+      "position": [
+        720,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "content": "## Retry yesterday's failures\n\nEvery morning, posts that were due in the last day and failed, or went out on only some networks, are sent again, to the networks that did not take them only. A network that already has the post never gets it twice.\n\nEach post is retried once. One that fails for a reason a retry cannot fix, such as text too long for X, waits for you in PostWharf.",
+        "height": 260,
+        "width": 480,
+        "color": 7
+      },
+      "id": "7ed0919d-d327-420f-a791-9246b1cabb07",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -380
+      ]
+    }
+  ],
+  "connections": {
+    "Every morning": {
+      "main": [
+        [
+          {
+            "node": "Failed posts",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Partly published posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Failed posts": {
+      "main": [
+        [
+          {
+            "node": "Due in the last day",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Partly published posts": {
+      "main": [
+        [
+          {
+            "node": "Due in the last day",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Due in the last day": {
+      "main": [
+        [
+          {
+            "node": "Retry where it failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

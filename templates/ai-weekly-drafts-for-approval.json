@@ -1,0 +1,160 @@
+{
+  "name": "Have Claude draft next week’s posts in PostWharf for you to approve",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "8d56cecc-059e-4281-a075-057d83adf78b",
+      "name": "Every Monday",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You write social media posts for this brand:\n\nABOUT THE BRAND: replace this line with what you sell, who buys it and how you sound.\n\nWrite five posts for the week starting {{ $now.plus({ days: 7 }).startOf('week').toFormat('d MMMM yyyy') }}. Each under 280 characters, each about something different, no hashtags unless they earn their place.\n\nAnswer with a JSON array of five strings and nothing else."
+      },
+      "id": "3fdabefc-f3ef-4808-a49c-f49dc193c17e",
+      "name": "Write the week’s posts",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-sonnet-5-5"
+        },
+        "options": {}
+      },
+      "id": "b66e5db4-b8ed-4d21-a567-f47baa93ae3e",
+      "name": "Claude",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        240,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = String($input.first().json.text ?? '');\nconst start = raw.indexOf('[');\nconst end = raw.lastIndexOf(']');\nconst posts = JSON.parse(raw.slice(start, end + 1));\nreturn posts.map((text) => ({ json: { text } }));"
+      },
+      "id": "7483cc25-2531-4e41-a4b3-563d99e2a5c2",
+      "name": "One item per post",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        560,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "channels": [],
+        "when": "draft",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "tags": "ai-draft"
+        }
+      },
+      "id": "57c71bb0-6fde-431e-a0b2-717a0c8e2594",
+      "name": "Save each as a draft",
+      "type": "n8n-nodes-postwharf.postWharf",
+      "typeVersion": 1,
+      "position": [
+        800,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## AI drafts, a person approves\n\nEvery Monday Claude writes next week's five posts and they wait in PostWharf as drafts tagged **ai-draft**. Nothing is published until someone opens a draft, picks the channels and a time, and sends it.\n\nDescribe your brand in **Write the week's posts** and add an Anthropic credential to **Claude**. Any other chat model node works in its place.",
+        "height": 300,
+        "width": 520,
+        "color": 7
+      },
+      "id": "b3b65070-8168-4eef-af54-20b0ac4e20e7",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -360
+      ]
+    }
+  ],
+  "connections": {
+    "Every Monday": {
+      "main": [
+        [
+          {
+            "node": "Write the week’s posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Write the week’s posts",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write the week’s posts": {
+      "main": [
+        [
+          {
+            "node": "One item per post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One item per post": {
+      "main": [
+        [
+          {
+            "node": "Save each as a draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

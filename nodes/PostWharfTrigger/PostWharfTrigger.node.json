@@ -1,0 +1,10 @@
+{
+	"node": "n8n-nodes-postwharf.postWharfTrigger",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Marketing & Content", "Communication"],
+	"resources": {
+		"credentialDocumentation": [{ "url": "https://postwharf.com/ai/n8n" }],
+		"primaryDocumentation": [{ "url": "https://postwharf.com/ai/n8n" }]
+	}
+}

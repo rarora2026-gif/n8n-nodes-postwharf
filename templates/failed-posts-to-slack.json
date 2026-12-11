@@ -1,0 +1,79 @@
+{
+  "name": "Tell Slack when a network does not take a post, with PostWharf",
+  "nodes": [
+    {
+      "parameters": {
+        "events": [
+          "delivery.failed"
+        ]
+      },
+      "id": "c8e14106-c554-4ced-acc0-d839061b0ca8",
+      "name": "A network did not take a post",
+      "type": "n8n-nodes-postwharf.postWharfTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "f3c65a36-6f5c-45ae-aba6-d91f8fa5be2a"
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#social"
+        },
+        "text": "=A post did not go out on {{ $json.data.platform }}.\n{{ $json.data.error }}\n\nPost {{ $json.data.post }}. Open it in PostWharf to fix it and retry.",
+        "otherOptions": {}
+      },
+      "id": "7adb3a06-c44f-4e0d-a7a3-59375794badc",
+      "name": "Tell the team",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Failed posts to Slack\n\nWhenever a network refuses a post, the network's reason goes to a Slack channel.\n\nPostWharf only sends events to a public https address, so activate this on an n8n instance the internet can reach.",
+        "height": 260,
+        "width": 420,
+        "color": 7
+      },
+      "id": "e2b13b1f-cc1c-4106-a623-daa6c046afdc",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -300
+      ]
+    }
+  ],
+  "connections": {
+    "A network did not take a post": {
+      "main": [
+        [
+          {
+            "node": "Tell the team",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

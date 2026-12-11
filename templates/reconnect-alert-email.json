@@ -1,0 +1,75 @@
+{
+  "name": "Email me when a channel needs signing in again, with PostWharf",
+  "nodes": [
+    {
+      "parameters": {
+        "events": [
+          "channel.reconnect_required",
+          "channel.token_expiring"
+        ]
+      },
+      "id": "ec93186f-32f6-4526-a3b2-6012ece1483e",
+      "name": "A channel needs attention",
+      "type": "n8n-nodes-postwharf.postWharfTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "2db22ec9-0142-4bdd-a19c-8a7bdcc34a3d"
+    },
+    {
+      "parameters": {
+        "sendTo": "you@example.com",
+        "subject": "={{ $json.type === 'channel.token_expiring' ? 'The sign-in for ' + $json.data.handle + ' on ' + $json.data.platform + ' expires soon' : $json.data.handle + ' on ' + $json.data.platform + ' needs signing in again' }}",
+        "emailType": "text",
+        "message": "={{ $json.type === 'channel.token_expiring' ? 'The sign-in for ' + $json.data.handle + ' expires on ' + $json.data.expires_at + '. Reconnect it in PostWharf, under Channels, before then and nothing is missed.' : 'PostWharf can no longer post to ' + $json.data.handle + ' on ' + $json.data.platform + ($json.data.reason ? ': ' + $json.data.reason : '') + '. Reconnect it in PostWharf, under Channels. Posts queued for it wait until you do.' }}",
+        "options": {}
+      },
+      "id": "f1639b5e-76e0-42d4-a741-e132ba7302bb",
+      "name": "Email me",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Reconnect alerts by email\n\nNetworks end sign-ins every few months. This emails you the moment one lapses, and before it does where the network says when.\n\nPut your address in **Email me**. PostWharf only sends events to a public https address, so activate this on an n8n instance the internet can reach.",
+        "height": 260,
+        "width": 420,
+        "color": 7
+      },
+      "id": "0a3580c8-ba35-4653-a14d-5c7e9ebb3402",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -300
+      ]
+    }
+  ],
+  "connections": {
+    "A channel needs attention": {
+      "main": [
+        [
+          {
+            "node": "Email me",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

@@ -1,0 +1,47 @@
+# Publishes n8n-nodes-postwharf to npm with a provenance statement, which n8n
+# requires of every community node since 1 May 2026. Provenance only works from
+# a PUBLIC repository, so this file does nothing inside the private monorepo:
+# it runs once this folder is the root of its own public repository.
+#
+# First release: npm only lets a Trusted Publisher be set on a package that
+# already exists, so 0.1.0 goes out with a granular npm token saved in this
+# repository as the secret NPM_TOKEN (Settings, Secrets and variables, Actions).
+# Provenance works the same with a token.
+#
+# After that, on npmjs.com open the package's settings, Trusted Publishers, add
+# GitHub Actions with this repository and the workflow name publish.yml, then
+# delete the NPM_TOKEN secret and revoke the token. With the secret gone,
+# npm publishes through the workflow's own identity and no token is stored.
+#
+# Release: bump "version" in package.json, add a CHANGELOG entry, commit, then
+# push a tag that matches it (git tag 0.1.0 && git push --tags).
+
+name: Publish
+
+on:
+  push:
+    tags: ['*.*.*']
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+      - run: npm install -g npm@11
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - name: The tag is the version in package.json
+        run: test "$(node -p "require('./package.json').version")" = "${GITHUB_REF_NAME}"
+      - run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

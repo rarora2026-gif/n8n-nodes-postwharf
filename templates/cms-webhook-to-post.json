@@ -1,0 +1,74 @@
+{
+  "name": "Post to every network when your CMS publishes, with PostWharf",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "postwharf-publish",
+        "options": {}
+      },
+      "id": "d23f6dc3-d2b4-4965-a9da-6bfa4d8fc410",
+      "name": "Your CMS published something",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "5164c33d-ad9c-401f-a8c7-6b0f1e89c338"
+    },
+    {
+      "parameters": {
+        "channels": [],
+        "text": "={{ $json.body.title }}\n\n{{ $json.body.url }}",
+        "additionalFields": {
+          "idempotencyKey": "={{ $json.body.url }}"
+        }
+      },
+      "id": "275057e0-62e5-4b99-a92c-6635a0fe1340",
+      "name": "Post it",
+      "type": "n8n-nodes-postwharf.postWharf",
+      "typeVersion": 1,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Post when your site publishes\n\nPoint your CMS's \"on publish\" webhook (WordPress, Ghost, Webflow, Contentful, Sanity) at the production URL of **Your CMS published something**, sending JSON with **title** and **url**.\n\nOpen the PostWharf node and choose the channels to post to. The page's address is the idempotency key, so a CMS that calls twice still makes one post.",
+        "height": 260,
+        "width": 420,
+        "color": 7
+      },
+      "id": "e606b42c-9ee6-49f8-a17d-ec52a90a8f66",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -320
+      ]
+    }
+  ],
+  "connections": {
+    "Your CMS published something": {
+      "main": [
+        [
+          {
+            "node": "Post it",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
