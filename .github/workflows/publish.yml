@@ -4,18 +4,16 @@
 # it runs in the public mirror, rarora2026-gif/n8n-nodes-postwharf, where this
 # folder is the root (docs/n8n-node-release.md in the monorepo).
 #
-# First release: npm only lets a Trusted Publisher be set on a package that
-# already exists, so 0.1.0 goes out with a granular npm token saved in this
-# repository as the secret NPM_TOKEN (Settings, Secrets and variables, Actions).
-# Provenance works the same with a token.
+# No npm token is stored anywhere. npm trusts this repository and this file
+# by name (the package's Trusted Publisher on npmjs.com), and the job proves
+# who it is with the id-token permission below. Renaming this file or moving
+# the repository breaks that until the Trusted Publisher is edited to match.
 #
-# After that, on npmjs.com open the package's settings, Trusted Publishers, add
-# GitHub Actions with this repository and the workflow name publish.yml, then
-# delete the NPM_TOKEN secret and revoke the token. With the secret gone,
-# npm publishes through the workflow's own identity and no token is stored.
+# RELEASE_MODE is not decoration: the package's prepublishOnly runs
+# `n8n-node prerelease`, which refuses any publish that does not set it.
 #
 # Release: bump "version" in package.json, add a CHANGELOG entry, commit, then
-# push a tag that matches it (git tag 0.1.0 && git push --tags).
+# push a tag that matches it (git tag 0.1.1 && git push origin 0.1.1).
 
 name: Publish
 
@@ -45,4 +43,4 @@ jobs:
         run: test "$(node -p "require('./package.json').version")" = "${GITHUB_REF_NAME}"
       - run: npm publish --provenance --access public
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          RELEASE_MODE: 'true'
