@@ -119,6 +119,23 @@ test('the credential sends the key as a bearer token and tests it on /v1/workspa
 	assert.equal(c.properties.find((p) => p.name === 'apiKey').typeOptions.password, true);
 });
 
+test('the credential names its workspace in X-Workspace, for an account key', () => {
+	const c = new PostWharfApi();
+	assert.equal(c.authenticate.properties.headers['X-Workspace'], '={{$credentials.workspace}}');
+	const field = c.properties.find((p) => p.name === 'workspace');
+	assert.equal(field.default, '');
+	assert.equal(field.required, undefined);
+});
+
+test('an account key with no workspace, or a workspace key naming another, is explained in credential words', async () => {
+	reset({ 'GET /v1/channels': () => [400, { error: 'workspace_required', hint: 'Send the workspace id in the X-Workspace header.' }] });
+	await assert.rejects(run({ resource: 'channel', operation: 'getAll' }), /Fill in Workspace on the credential/);
+	reset({ 'GET /v1/channels': () => [400, { error: 'workspace_mismatch', workspace: 'ws_other', hint: 'This is a workspace key.' }] });
+	await assert.rejects(run({ resource: 'channel', operation: 'getAll' }), /Empty the Workspace field/);
+	reset({ 'GET /v1/channels': () => [404, { error: 'workspace_not_found', workspace: 'ws_gone', hint: 'None of the workspaces.' }] });
+	await assert.rejects(run({ resource: 'channel', operation: 'getAll' }), /None of the workspaces this account key reaches is ws_gone/);
+});
+
 test('create, now: one POST /v1/posts with the channels, the text and a key per execution and item', async () => {
 	reset({ 'POST /v1/posts': () => [201, { id: 'post_1', status: 'publishing' }] });
 	const [[out]] = await run({ resource: 'post', operation: 'create', when: 'now', channels: ['ch_x', 'ch_li'], text: 'Hello', additionalFields: {} });
@@ -199,7 +216,7 @@ test('a refusal with no sentence of its own gets one written for a workflow, nev
 		return true;
 	});
 	reset({ 'GET /v1/channels': () => [401, { error: 'invalid_api_key' }] });
-	await assert.rejects(run({ resource: 'channel', operation: 'getAll' }), /did not accept this workspace key/);
+	await assert.rejects(run({ resource: 'channel', operation: 'getAll' }), /did not accept this key/);
 	reset({ 'GET /v1/workspace': () => [503, {}] });
 	await assert.rejects(run({ resource: 'workspace', operation: 'get' }), /never sent twice/);
 });

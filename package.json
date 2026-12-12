@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-postwharf",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Publish and schedule one post to Instagram, TikTok, X, LinkedIn, YouTube, Facebook, Threads, Pinterest, Bluesky and Telegram from n8n, with a delivery receipt from every network.",
   "license": "MIT",
   "homepage": "https://postwharf.com/ai/n8n",

@@ -6,8 +6,15 @@ import type {
 	INodeProperties,
 } from 'n8n-workflow';
 
-/* One key is one workspace, and a workspace is one brand. Somebody posting for
-   several brands makes one credential per brand. */
+/* A workspace key is one workspace, and a workspace is one brand. Somebody
+   posting for several brands makes one credential per brand.
+
+   An account key (wf_acct_…) belongs to a person and reaches every workspace
+   they own, one per request, named in X-Workspace. That is how a product that
+   gives each of its users a workspace runs them from one n8n instance: one
+   credential per user's workspace, all on the same account key. The API never
+   picks a workspace for an account key, so a credential with an account key and
+   no workspace is refused, and says so, rather than posting somewhere. */
 export class PostWharfApi implements ICredentialType {
 	name = 'postWharfApi';
 
@@ -19,15 +26,24 @@ export class PostWharfApi implements ICredentialType {
 
 	properties: INodeProperties[] = [
 		{
-			displayName: 'Workspace Key',
+			displayName: 'API Key',
 			name: 'apiKey',
 			type: 'string',
 			typeOptions: { password: true },
 			required: true,
 			default: '',
-			placeholder: 'wf_live_…',
+			placeholder: 'wf_live_… or wf_acct_…',
 			description:
-				'The workspace key from Settings → API keys in the PostWharf dashboard. It reaches one workspace (one brand).',
+				'From the API keys screen in the PostWharf dashboard. A workspace key (wf_live_…) reaches one workspace (one brand). An account key (wf_acct_…) reaches every workspace you own, one at a time: fill in Workspace below.',
+		},
+		{
+			displayName: 'Workspace',
+			name: 'workspace',
+			type: 'string',
+			default: '',
+			placeholder: 'ws_…',
+			description:
+				'Only with an account key: the ID of the workspace this credential acts in. Leave it empty with a workspace key.',
 		},
 		{
 			displayName: 'API URL',
@@ -43,6 +59,7 @@ export class PostWharfApi implements ICredentialType {
 		properties: {
 			headers: {
 				Authorization: '=Bearer {{$credentials.apiKey}}',
+				'X-Workspace': '={{$credentials.workspace}}',
 			},
 		},
 	};

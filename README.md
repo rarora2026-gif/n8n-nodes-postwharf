@@ -10,10 +10,12 @@ In n8n, open **Settings → Community Nodes → Install**, enter `n8n-nodes-post
 
 ## Credentials
 
-1. In the PostWharf dashboard, open **Settings → API keys** and copy the workspace key. It starts with `wf_live_`.
-2. In n8n, create a **PostWharf API** credential and paste the key.
+1. In the PostWharf dashboard, open **API keys** and copy the workspace key. It starts with `wf_live_`.
+2. In n8n, create a **PostWharf API** credential and paste the key. Leave **Workspace** empty.
 
-One key reaches one workspace, and a workspace is one brand. For several brands, make one credential per brand.
+One workspace key reaches one workspace, and a workspace is one brand. For several brands, make one credential per brand.
+
+**Posting for your own users.** If your product gives each of its users a PostWharf workspace, use an account key instead (`wf_acct_…`, made on the same API keys screen). It reaches every workspace you own. Make one credential per workspace with the same account key, and put that workspace's ID (`ws_…`) in **Workspace**. A credential with an account key and no workspace is refused with a message saying so; it never posts to a workspace you did not name.
 
 ## The PostWharf node
 

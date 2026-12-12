@@ -31,6 +31,14 @@ export function refusalMessage(body: unknown, status?: number): string {
 	const hint = typeof b.hint === 'string' ? b.hint : '';
 	const message = typeof b.message === 'string' ? b.message : '';
 	const code = typeof b.error === 'string' ? b.error : '';
+	/* Account keys. The API's hints name a header, which is the wrong word for
+	   somebody looking at a credential form. */
+	if (code === 'workspace_required')
+		return 'This credential uses an account key, so it needs a workspace. Fill in Workspace on the credential with the workspace ID (ws_…).';
+	if (code === 'workspace_not_found')
+		return `None of the workspaces this account key reaches is ${String(b.workspace ?? 'that one')}. Check Workspace on the credential.`;
+	if (code === 'workspace_mismatch')
+		return 'This credential uses a workspace key, which reaches only its own workspace, and Workspace names another. Empty the Workspace field, or use an account key.';
 	if (hint) return hint;
 	if (message) return message;
 	switch (code) {
@@ -52,7 +60,7 @@ export function refusalMessage(body: unknown, status?: number): string {
 			return `A post takes at most ${String(b.allowed)} files and this one has ${String(b.given)}.`;
 	}
 	if (status === 401 || code === 'invalid_api_key')
-		return 'PostWharf did not accept this workspace key. Copy it again from Settings → API keys.';
+		return 'PostWharf did not accept this key. Copy it again from the API keys screen in the PostWharf dashboard.';
 	if (status === 402) return 'This workspace has used its posts for the month. Start a plan in PostWharf to keep posting.';
 	if (status !== undefined && status >= 500)
 		return 'PostWharf could not finish that. Run it again in a moment; a post is never sent twice.';

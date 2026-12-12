@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+
+- The credential takes an account key (`wf_acct_…`) as well as a workspace key, with an optional **Workspace** field naming the workspace an account key acts in. For a product that gives each of its users a PostWharf workspace.
+- A credential with an account key and no workspace, or a workspace key with a different workspace filled in, fails with a sentence saying which field to change.
+
 ## 0.1.1
 
 - The first release built and published by GitHub Actions, with an npm provenance statement. No change to the nodes.
